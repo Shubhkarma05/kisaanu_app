@@ -5,11 +5,15 @@ import { useLanguage } from '../context/LanguageContext';
 interface WelcomeLanguageScreenProps {
   onNext: () => void;
   onRegister: () => void;
+  userRole: 'farmer' | 'photo_agent' | 'manager';
+  onChangeRole: (role: 'farmer' | 'photo_agent' | 'manager') => void;
 }
 
 export const WelcomeLanguageScreen: React.FC<WelcomeLanguageScreenProps> = ({
   onNext,
   onRegister,
+  userRole,
+  onChangeRole,
 }) => {
   const { language, setLanguage, t } = useLanguage();
 
@@ -28,6 +32,42 @@ export const WelcomeLanguageScreen: React.FC<WelcomeLanguageScreenProps> = ({
             <Text style={styles.heroEmoji}>👨‍🌾</Text>
             <View style={styles.sunGraphic} />
             <View style={styles.fieldGraphic} />
+          </View>
+        </View>
+
+        {/* Role Options Section */}
+        <View style={styles.roleSection}>
+          <Text style={styles.sectionTitle}>{t('roleSelectionTitle')}</Text>
+          <View style={styles.roleBtnRow}>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={[styles.roleBtn, userRole === 'farmer' && styles.roleBtnActive]}
+              onPress={() => onChangeRole('farmer')}
+            >
+              <Text style={[styles.roleText, userRole === 'farmer' && styles.roleTextActive]}>
+                👨‍🌾 {t('roleFarmer')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={[styles.roleBtn, userRole === 'photo_agent' && styles.roleBtnActive]}
+              onPress={() => onChangeRole('photo_agent')}
+            >
+              <Text style={[styles.roleText, userRole === 'photo_agent' && styles.roleTextActive]}>
+                📷 {t('rolePhotoAgent')}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              style={[styles.roleBtn, userRole === 'manager' && styles.roleBtnActive]}
+              onPress={() => onChangeRole('manager')}
+            >
+              <Text style={[styles.roleText, userRole === 'manager' && styles.roleTextActive]}>
+                💼 {t('roleManager')}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -199,5 +239,42 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#8E9E90',
     textAlign: 'center',
+  },
+  roleSection: {
+    width: '100%',
+    marginBottom: 8,
+  },
+  roleBtnRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  roleBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#E6EFE7',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  roleBtnActive: {
+    backgroundColor: '#1E5E2F',
+    borderColor: '#1E5E2F',
+  },
+  roleText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#1B3B22',
+  },
+  roleTextActive: {
+    color: '#FFFFFF',
   },
 });

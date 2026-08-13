@@ -16,6 +16,8 @@ interface FarmerProfileScreenProps {
   onLogout: () => void;
   onBack: () => void;
   onTabSelect: (tab: TabKey) => void;
+  userRole: 'farmer' | 'photo_agent' | 'manager';
+  onChangeRole: (role: 'farmer' | 'photo_agent' | 'manager') => void;
 }
 
 export const FarmerProfileScreen: React.FC<FarmerProfileScreenProps> = ({
@@ -23,6 +25,8 @@ export const FarmerProfileScreen: React.FC<FarmerProfileScreenProps> = ({
   onLogout,
   onBack,
   onTabSelect,
+  userRole,
+  onChangeRole,
 }) => {
   const { t } = useLanguage();
 
@@ -53,6 +57,32 @@ export const FarmerProfileScreen: React.FC<FarmerProfileScreenProps> = ({
           </View>
         </View>
 
+        <View style={styles.roleCard}>
+          <View style={styles.infoRow}>
+            <Text style={styles.infoLabel}>{t('activeRoleLabel')}</Text>
+            <Text style={styles.roleValueText}>
+              {userRole === 'farmer' && t('roleFarmer')}
+              {userRole === 'photo_agent' && t('rolePhotoAgent')}
+              {userRole === 'manager' && t('roleManager')}
+            </Text>
+          </View>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={styles.switchRoleBtn}
+            onPress={() => {
+              if (userRole === 'farmer') {
+                onChangeRole('photo_agent');
+              } else if (userRole === 'photo_agent') {
+                onChangeRole('manager');
+              } else {
+                onChangeRole('farmer');
+              }
+            }}
+          >
+            <Text style={styles.switchRoleBtnText}>🔄 {t('switchRoleBtn')}</Text>
+          </TouchableOpacity>
+        </View>
+
         <TouchableOpacity activeOpacity={0.85} style={styles.logoutBtn} onPress={onLogout}>
           <Text style={styles.logoutBtnText}>Sign Out / 🚪</Text>
         </TouchableOpacity>
@@ -79,4 +109,8 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: '#E6EFE7', marginVertical: 10 },
   logoutBtn: { height: 50, backgroundColor: '#FFEBEE', borderRadius: 12, borderWidth: 1, borderColor: '#FFCDD2', justifyContent: 'center', alignItems: 'center' },
   logoutBtnText: { fontSize: 15, fontWeight: '800', color: '#D32F2F' },
+  roleCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, marginBottom: 16, borderWidth: 1, borderColor: '#E6EFE7' },
+  roleValueText: { fontSize: 14, fontWeight: '900', color: '#1E5E2F' },
+  switchRoleBtn: { marginTop: 12, height: 44, backgroundColor: '#E8F5E9', borderRadius: 12, borderWidth: 1, borderColor: '#C8E6C9', justifyContent: 'center', alignItems: 'center' },
+  switchRoleBtnText: { fontSize: 14, fontWeight: '800', color: '#1E5E2F' },
 });

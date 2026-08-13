@@ -32,11 +32,28 @@ import { FarmerProfileScreen, UserProfile } from './src/screens/FarmerProfileScr
 import { NewRegistrationScreen, NewUser } from './src/screens/NewRegistrationScreen';
 import { TabKey } from './src/components/BottomNavBar';
 
+// Photo Agent Screens
+import { PhotoAgentDashboardScreen } from './src/screens/PhotoAgentDashboardScreen';
+import { NewPhotoCaptureScreen } from './src/screens/NewPhotoCaptureScreen';
+import { AddObservationScreen } from './src/screens/AddObservationScreen';
+import { UploadSyncScreen } from './src/screens/UploadSyncScreen';
+import { AiAnalysisResultScreen } from './src/screens/AiAnalysisResultScreen';
+import { SubmitToManagerScreen } from './src/screens/SubmitToManagerScreen';
+
+// Manager Screens
+import { ManagerDashboardScreen } from './src/screens/ManagerDashboardScreen';
+import { TaskManagementScreen } from './src/screens/TaskManagementScreen';
+import { TaskProofReviewScreen } from './src/screens/TaskProofReviewScreen';
+import { AlertsScreen } from './src/screens/AlertsScreen';
+import { ReportsAnalyticsScreen } from './src/screens/ReportsAnalyticsScreen';
+import { AdminSettingsScreen } from './src/screens/AdminSettingsScreen';
+
 function MainNavigator() {
   const { t } = useLanguage();
   const [currentScreen, setCurrentScreen] = useState<number>(1);
   const [completed, setCompleted] = useState<boolean>(false);
   const [isCheckedIn, setIsCheckedIn] = useState<boolean>(true);
+  const [userRole, setUserRole] = useState<'farmer' | 'photo_agent' | 'manager'>('farmer');
   const [currentUser, setCurrentUser] = useState<UserProfile>({
     name: 'Swayam Mhaske',
     phone: '+91 98765 43210',
@@ -45,11 +62,19 @@ function MainNavigator() {
   });
 
   const handleTabSelect = (tabKey: TabKey) => {
-    if (tabKey === 'Home') setCurrentScreen(5);
-    if (tabKey === 'Tasks') setCurrentScreen(6);
-    if (tabKey === 'Voice') setCurrentScreen(17);
-    if (tabKey === 'Attendance') setCurrentScreen(isCheckedIn ? 15 : 16);
-    if (tabKey === 'Profile') setCurrentScreen(20);
+    if (tabKey === 'Home') {
+      if (userRole === 'photo_agent') {
+        setCurrentScreen(22);
+      } else if (userRole === 'manager') {
+        setCurrentScreen(28);
+      } else {
+        setCurrentScreen(5);
+      }
+    }
+    if (tabKey === 'Tasks') setCurrentScreen(userRole === 'manager' ? 29 : 6);
+    if (tabKey === 'Voice') setCurrentScreen(userRole === 'manager' ? 31 : 17);
+    if (tabKey === 'Attendance') setCurrentScreen(userRole === 'manager' ? 32 : (isCheckedIn ? 15 : 16));
+    if (tabKey === 'Profile') setCurrentScreen(userRole === 'manager' ? 33 : 20);
   };
 
   const handleLogout = () => {
@@ -82,6 +107,8 @@ function MainNavigator() {
           <WelcomeLanguageScreen
             onNext={() => setCurrentScreen(2)}
             onRegister={() => setCurrentScreen(21)}
+            userRole={userRole}
+            onChangeRole={setUserRole}
           />
         );
       case 2:
@@ -101,7 +128,7 @@ function MainNavigator() {
       case 4:
         return (
           <PermissionsScreen
-            onFinish={() => setCurrentScreen(5)}
+            onFinish={() => setCurrentScreen(userRole === 'photo_agent' ? 22 : (userRole === 'manager' ? 28 : 5))}
             onBack={() => setCurrentScreen(3)}
           />
         );
@@ -229,8 +256,27 @@ function MainNavigator() {
           <FarmerProfileScreen
             user={currentUser}
             onLogout={handleLogout}
-            onBack={() => setCurrentScreen(5)}
+            onBack={() => {
+              if (userRole === 'photo_agent') {
+                setCurrentScreen(22);
+              } else if (userRole === 'manager') {
+                setCurrentScreen(28);
+              } else {
+                setCurrentScreen(5);
+              }
+            }}
             onTabSelect={handleTabSelect}
+            userRole={userRole}
+            onChangeRole={(role) => {
+              setUserRole(role);
+              if (role === 'photo_agent') {
+                setCurrentScreen(22);
+              } else if (role === 'manager') {
+                setCurrentScreen(28);
+              } else {
+                setCurrentScreen(5);
+              }
+            }}
           />
         );
       case 21:
@@ -241,6 +287,88 @@ function MainNavigator() {
               setCurrentScreen(4);
             }}
             onBack={() => setCurrentScreen(1)}
+          />
+        );
+      case 22:
+        return (
+          <PhotoAgentDashboardScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+            onTabSelect={handleTabSelect}
+          />
+        );
+      case 23:
+        return (
+          <NewPhotoCaptureScreen
+            onNext={() => setCurrentScreen(24)}
+            onBack={() => setCurrentScreen(22)}
+          />
+        );
+      case 24:
+        return (
+          <AddObservationScreen
+            onNext={() => setCurrentScreen(25)}
+            onBack={() => setCurrentScreen(23)}
+          />
+        );
+      case 25:
+        return (
+          <UploadSyncScreen
+            onNext={() => setCurrentScreen(26)}
+          />
+        );
+      case 26:
+        return (
+          <AiAnalysisResultScreen
+            onNext={() => setCurrentScreen(27)}
+            onBack={() => setCurrentScreen(24)}
+          />
+        );
+      case 27:
+        return (
+          <SubmitToManagerScreen
+            onHome={() => setCurrentScreen(22)}
+          />
+        );
+      case 28:
+        return (
+          <ManagerDashboardScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+            onTabSelect={handleTabSelect}
+          />
+        );
+      case 29:
+        return (
+          <TaskManagementScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+            onTabSelect={handleTabSelect}
+          />
+        );
+      case 30:
+        return (
+          <TaskProofReviewScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+          />
+        );
+      case 31:
+        return (
+          <AlertsScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+            onTabSelect={handleTabSelect}
+          />
+        );
+      case 32:
+        return (
+          <ReportsAnalyticsScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+            onTabSelect={handleTabSelect}
+          />
+        );
+      case 33:
+        return (
+          <AdminSettingsScreen
+            onNavigate={(screenId: number) => setCurrentScreen(screenId)}
+            onTabSelect={handleTabSelect}
+            onLogout={handleLogout}
           />
         );
       default:

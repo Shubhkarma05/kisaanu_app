@@ -7,18 +7,32 @@ export type TabKey = 'Home' | 'Tasks' | 'Voice' | 'Attendance' | 'Profile';
 interface BottomNavBarProps {
   activeTab: TabKey;
   onSelectTab: (tab: TabKey) => void;
+  userRole?: 'farmer' | 'photo_agent' | 'manager';
 }
 
-export const BottomNavBar: React.FC<BottomNavBarProps> = ({ activeTab, onSelectTab }) => {
+export const BottomNavBar: React.FC<BottomNavBarProps> = ({ activeTab, onSelectTab, userRole = 'farmer' }) => {
   const { t } = useLanguage();
 
-  const tabs: { key: TabKey; label: string; icon: string }[] = [
-    { key: 'Home', label: t('tabHome'), icon: '🏠' },
-    { key: 'Tasks', label: t('tabTasks'), icon: '📋' },
-    { key: 'Voice', label: t('tabVoice'), icon: '🎙️' },
-    { key: 'Attendance', label: t('tabAttendance'), icon: '📅' },
-    { key: 'Profile', label: t('tabProfile'), icon: '👤' },
-  ];
+  const getTabs = () => {
+    if (userRole === 'manager') {
+      return [
+        { key: 'Home' as TabKey, label: t('tabHome'), icon: '🏠' },
+        { key: 'Tasks' as TabKey, label: t('managerTaskMgmt'), icon: '📋' },
+        { key: 'Voice' as TabKey, label: t('managerAlerts'), icon: '🔔' },
+        { key: 'Attendance' as TabKey, label: t('managerReports'), icon: '📊' },
+        { key: 'Profile' as TabKey, label: t('managerAdminSettings'), icon: '⚙️' },
+      ];
+    }
+    return [
+      { key: 'Home' as TabKey, label: t('tabHome'), icon: '🏠' },
+      { key: 'Tasks' as TabKey, label: t('tabTasks'), icon: '📋' },
+      { key: 'Voice' as TabKey, label: t('tabVoice'), icon: '🎙️' },
+      { key: 'Attendance' as TabKey, label: t('tabAttendance'), icon: '📅' },
+      { key: 'Profile' as TabKey, label: t('tabProfile'), icon: '👤' },
+    ];
+  };
+
+  const tabs = getTabs();
 
   return (
     <View style={styles.navBarContainer}>
